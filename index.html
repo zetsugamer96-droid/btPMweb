@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quản lý Sinh viên - CRUD với mockapi.io</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: system-ui, 'Segoe UI', Roboto, sans-serif;
+        }
+        body {
+            background: #f0f2f5;
+            margin: 0;
+            padding: 20px;
+        }
+        .container {
+            max-width: 1300px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 24px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+            padding: 24px;
+        }
+        h1, h2 {
+            color: #1e3c72;
+        }
+        .group-info {
+            background: #e9f0fc;
+            padding: 12px 20px;
+            border-radius: 20px;
+            margin-bottom: 25px;
+            border-left: 5px solid #0a58ca;
+        }
+        .group-info h3 {
+            margin: 5px 0;
+            color: #0a58ca;
+        }
+        .group-info p {
+            margin: 5px 0;
+            font-size: 1rem;
+        }
+        .flex-form {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 30px;
+            background: #f8f9fc;
+            padding: 20px;
+            border-radius: 24px;
+            align-items: flex-end;
+        }
+        .form-group {
+            flex: 1;
+            min-width: 140px;
+        }
+        .form-group label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 5px;
+            font-size: 0.85rem;
+            color: #2c3e66;
+        }
+        .form-group input {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid #ccc;
+            border-radius: 16px;
+            font-size: 0.9rem;
+        }
+        .form-group input:focus {
+            border-color: #0a58ca;
+            outline: none;
+            box-shadow: 0 0 0 2px rgba(10,88,202,0.2);
+        }
+        button {
+            background: #0a58ca;
+            border: none;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 40px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        button:hover {
+            background: #084298;
+            transform: scale(0.98);
+        }
+        .btn-danger {
+            background: #dc3545;
+        }
+        .btn-danger:hover {
+            background: #b02a37;
+        }
+        .btn-warning {
+            background: #ffc107;
+            color: #000;
+        }
+        .btn-secondary {
+            background: #6c757d;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+            border-radius: 20px;
+            overflow: hidden;
+        }
+        th, td {
+            padding: 12px 10px;
+            text-align: left;
+            border-bottom: 1px solid #dee2e6;
+        }
+        th {
+            background: #1e3c72;
+            color: white;
+        }
+        tr:hover {
+            background: #f1f5f9;
+        }
+        .actions {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        .message {
+            margin-top: 15px;
+            padding: 10px;
+            border-radius: 16px;
+            background: #e9ecef;
+            color: #0a2b4e;
+        }
+        .error {
+            background: #f8d7da;
+            color: #842029;
+        }
+        .success {
+            background: #d1e7dd;
+            color: #0f5132;
+        }
+        footer {
+            text-align: center;
+            margin-top: 25px;
+            font-size: 0.8rem;
+            color: #6c757d;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <!-- Thông tin nhóm -->
+    <div class="group-info">
+        <h3>🏫 Nhóm 6 - Ứng dụng CRUD Student</h3>
+        <p><strong>Thành viên tham gia:</strong> Nguyễn Quóc Duy,MSSV:DH52200573</p>
+          <p> Phạm Minh Mẫn ,MSSV:DH52201046</p>
+             <p> Phan Thanh Tình ,MSSV:DH52201577</p>
+                <p> Nguyễn Hữu Ngân ,MSSV:DH52003421</p>
+                   <p> Nguyễn Chí Thông ,MSSV:DH52201515</p>
+       
+        <p><strong>API Endpoint:</strong> <code id="apiEndpointDisplay"></code></p>
+    </div>
+
+    <h1>📚 Quản lý sinh viên</h1>
+    
+    <div class="flex-form" id="studentForm">
+        <div class="form-group">
+            <label>Họ tên</label>
+            <input type="text" id="name" placeholder="Ví dụ: Nguyễn Văn A" required>
+        </div>
+        <div class="form-group">
+            <label>Lớp</label>
+            <input type="text" id="class_name" placeholder="Lớp: CNTT1">
+        </div>
+        <div class="form-group">
+            <label>Email</label>
+            <input type="email" id="email" placeholder="student@example.com">
+        </div>
+        <div class="form-group">
+            <label>Điểm (0-10)</label>
+            <input type="number" id="mark" step="0.1" min="0" max="10" placeholder="7.5">
+        </div>
+        <div class="form-group">
+            <button id="btnSubmit">➕ Thêm sinh viên</button>
+            <button id="btnCancel" class="btn-secondary" style="display:none;">❌ Hủy cập nhật</button>
+        </div>
+    </div>
+
+    <h2>📋 Danh sách sinh viên</h2>
+    <div style="overflow-x: auto;">
+        <table id="studentTable">
+            <thead>
+                <tr><th>ID</th><th>Họ tên</th><th>Lớp</th><th>Email</th><th>Điểm</th><th>Thao tác</th></tr>
+            </thead>
+            <tbody id="studentList">
+                <tr><td colspan="6" style="text-align:center;">Đang tải dữ liệu...</td></tr>
+            </tbody>
+        </table>
+    </div>
+    <div id="msgArea" class="message"></div>
+    <footer>🔁 Dữ liệu được lưu trên mockapi.io | CRUD: GET, POST, PUT, DELETE</footer>
+</div>
+
+<script>
+    // ======================= ⚠️ THAY ĐỔI URL NÀY =======================
+    const API_BASE = 'https://69f85f46dd0c226688ee86b0.mockapi.io/student';   // 👈 THAY BẰNG ENDPOINT CỦA BẠN
+    // =================================================================
+    
+    document.getElementById('apiEndpointDisplay').innerText = API_BASE;
+    
+    let editingId = null;
+    const nameInput = document.getElementById('name');
+    const classInput = document.getElementById('class_name');
+    const emailInput = document.getElementById('email');
+    const markInput = document.getElementById('mark');
+    const btnSubmit = document.getElementById('btnSubmit');
+    const btnCancel = document.getElementById('btnCancel');
+    const studentListBody = document.getElementById('studentList');
+    const msgArea = document.getElementById('msgArea');
+    
+    function showMessage(text, isError = false) {
+        msgArea.innerText = text;
+        msgArea.className = `message ${isError ? 'error' : 'success'}`;
+        setTimeout(() => {
+            if(msgArea.innerText === text) msgArea.innerText = '';
+        }, 3000);
+    }
+    
+    async function fetchStudents() {
+        try {
+            const response = await fetch(API_BASE);
+            if(!response.ok) throw new Error(`HTTP ${response.status}`);
+            const students = await response.json();
+            renderStudentTable(students);
+        } catch (err) {
+            showMessage('Lỗi tải danh sách: ' + err.message, true);
+            studentListBody.innerHTML = '<tr><td colspan="6">Không thể tải dữ liệu. Kiểm tra CORS hoặc endpoint.</td></tr>';
+        }
+    }
+    
+    function renderStudentTable(students) {
+        if(!students.length) {
+            studentListBody.innerHTML = '<tr><td colspan="6">📭 Chưa có sinh viên nào. Hãy thêm mới.</td></tr>';
+            return;
+        }
+        let html = '';
+        students.forEach(st => {
+            html += `
+                <tr>
+                    <td>${escapeHtml(st.id)}</td>
+                    <td>${escapeHtml(st.name)}</td>
+                    <td>${escapeHtml(st.class_name)}</td>
+                    <td>${escapeHtml(st.email)}</td>
+                    <td>${st.mark ?? '—'}</td>
+                    <td class="actions">
+                        <button class="btn-warning" onclick="editStudent('${st.id}')">✏️ Sửa</button>
+                        <button class="btn-danger" onclick="deleteStudent('${st.id}')">🗑️ Xóa</button>
+                    </td>
+                </tr>
+            `;
+        });
+        studentListBody.innerHTML = html;
+    }
+    
+    function escapeHtml(str) {
+        if(!str) return '';
+        return str.replace(/[&<>]/g, function(m) {
+            if(m === '&') return '&amp;';
+            if(m === '<') return '&lt;';
+            if(m === '>') return '&gt;';
+            return m;
+        });
+    }
+    
+    async function createStudent(studentData) {
+        try {
+            const response = await fetch(API_BASE, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(studentData)
+            });
+            if(!response.ok) throw new Error(`Lỗi POST: ${response.status}`);
+            showMessage('✅ Thêm thành công');
+            resetForm();
+            fetchStudents();
+        } catch(err) {
+            showMessage('Thêm thất bại: ' + err.message, true);
+        }
+    }
+    
+    async function updateStudent(id, studentData) {
+        try {
+            const response = await fetch(`${API_BASE}/${id}`, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(studentData)
+            });
+            if(!response.ok) throw new Error(`Lỗi PUT: ${response.status}`);
+            showMessage('✏️ Cập nhật thành công');
+            resetForm();
+            fetchStudents();
+        } catch(err) {
+            showMessage('Cập nhật thất bại: ' + err.message, true);
+        }
+    }
+    
+    window.deleteStudent = async function(id) {
+        if(!confirm('Bạn có chắc muốn xóa?')) return;
+        try {
+            const response = await fetch(`${API_BASE}/${id}`, { method: 'DELETE' });
+            if(!response.ok) throw new Error(`Lỗi DELETE: ${response.status}`);
+            showMessage('🗑️ Xóa thành công');
+            fetchStudents();
+            if(editingId === id) resetForm();
+        } catch(err) {
+            showMessage('Xóa thất bại: ' + err.message, true);
+        }
+    };
+    
+    window.editStudent = async function(id) {
+        try {
+            const response = await fetch(`${API_BASE}/${id}`);
+            if(!response.ok) throw new Error('Không lấy được dữ liệu');
+            const student = await response.json();
+            nameInput.value = student.name || '';
+            classInput.value = student.class_name || '';
+            emailInput.value = student.email || '';
+            markInput.value = student.mark ?? '';
+            editingId = id;
+            btnSubmit.innerText = '💾 Cập nhật';
+            btnCancel.style.display = 'inline-block';
+            showMessage(`Đang sửa: ${student.name} (ID: ${id})`);
+        } catch(err) {
+            showMessage('Lỗi tải thông tin sửa: ' + err.message, true);
+        }
+    };
+    
+    function resetForm() {
+        nameInput.value = '';
+        classInput.value = '';
+        emailInput.value = '';
+        markInput.value = '';
+        editingId = null;
+        btnSubmit.innerText = '➕ Thêm sinh viên';
+        btnCancel.style.display = 'none';
+    }
+    
+    async function handleSubmit() {
+        const name = nameInput.value.trim();
+        const className = classInput.value.trim();
+        const email = emailInput.value.trim();
+        const mark = parseFloat(markInput.value);
+        if(!name) {
+            showMessage('Vui lòng nhập họ tên', true);
+            return;
+        }
+        if(email && !/^[^\s@]+@([^\s@.,]+\.)+[^\s@.,]{2,}$/.test(email)) {
+            showMessage('Email không hợp lệ', true);
+            return;
+        }
+        if(markInput.value !== '' && (isNaN(mark) || mark < 0 || mark > 10)) {
+            showMessage('Điểm từ 0 đến 10', true);
+            return;
+        }
+        const payload = {
+            name: name,
+            class_name: className,
+            email: email,
+            mark: isNaN(mark) ? 0 : mark
+        };
+        if(editingId === null) {
+            await createStudent(payload);
+        } else {
+            await updateStudent(editingId, payload);
+        }
+    }
+    
+    btnSubmit.addEventListener('click', handleSubmit);
+    btnCancel.addEventListener('click', resetForm);
+    
+    fetchStudents();
+</script>
+</body>
+</html>
